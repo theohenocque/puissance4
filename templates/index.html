@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>Puissance 4 - Power4 Web</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; padding: 20px; background:#f6f8fa; text-align:center; }
+    h1 { margin-bottom: 20px; }
+    .board { border-collapse: collapse; margin: 20px auto; }
+    .board td { width: 60px; height: 60px; text-align:center; vertical-align: middle; border: 2px solid #333; background:#e6eef8; }
+    .cell { width:48px; height:48px; border-radius: 50%; display:inline-block; }
+    .empty { background: white; }
+    .p1 { background: red; }
+    .p2 { background: yellow; }
+    .controls { margin: 15px 0; }
+    .col-button { width:60px; padding:6px; margin:0 2px; cursor:pointer; }
+    .info { margin-bottom: 8px; font-weight:600; }
+    .message { color: #b91c1c; margin-bottom: 8px; }
+    form.inline { display:inline-block; margin:0; padding:0; }
+    .reset { margin-left:10px; padding:6px 10px; }
+  </style>
+</head>
+<body>
+  <h1>Puissance 4</h1>
+
+  <!-- Infos sur l’état de la partie -->
+  <div class="info">
+    {{if .Over}}
+      {{if eq .Winner 0}}
+        Partie terminée : <strong>Match nul</strong> 🤝
+      {{else}}
+        Partie terminée : <strong>Joueur {{.Winner}} gagne</strong> 🎉
+      {{end}}
+    {{else}}
+      À jouer : <strong>Joueur {{.CurrentPlayer}}</strong>
+    {{end}}
+  </div>
+
+  <!-- Message (colonne pleine, etc.) -->
+  {{if .Message}}
+    <div class="message">{{.Message}}</div>
+  {{end}}
+
+  <!-- Boutons colonnes -->
+  <div class="controls">
+    {{range $i := (seq .Cols)}}
+      <form class="inline" method="post" action="/play">
+        <input type="hidden" name="col" value="{{$i}}">
+        <button class="col-button" type="submit" {{if $.Over}}disabled{{end}}>↓ {{$i}}</button>
+      </form>
+    {{end}}
+    <!-- Bouton reset -->
+    <form class="inline" method="post" action="/reset">
+      <button class="reset" type="submit">🔄 Réinitialiser</button>
+    </form>
+  </div>
+
+  <!-- Plateau -->
+  <table class="board">
+    {{range $r := .Board}}
+      <tr>
+        {{range $c := $r}}
+          <td>
+            {{if eq $c 0}}
+              <span class="cell empty"></span>
+            {{else if eq $c 1}}
+              <span class="cell p1"></span>
+            {{else}}
+              <span class="cell p2"></span>
+            {{end}}
+          </td>
+        {{end}}
+      </tr>
+    {{end}}
+  </table>
+
+  <small>Implémentation simple — recharge la page à chaque coup.</small>
+</body>
+</html>
