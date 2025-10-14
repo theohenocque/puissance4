@@ -2,25 +2,124 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8" />
-  <title>Puissance 4 - Power4 Web</title>
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Puissance 4 - Web Edition</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
   <style>
-    body { font-family: Arial, Helvetica, sans-serif; padding: 20px; background:#f6f8fa; text-align:center; }
-    h1 { margin-bottom: 20px; }
-    .board { border-collapse: collapse; margin: 20px auto; }
-    .board td { width: 60px; height: 60px; text-align:center; vertical-align: middle; border: 2px solid #333; background:#e6eef8; }
-    .cell { width:48px; height:48px; border-radius: 50%; display:inline-block; }
-    .empty { background: white; }
-    .p1 { background: red; }
-    .p2 { background: yellow; }
-    .controls { margin: 15px 0; }
-    .col-button { width:60px; padding:6px; margin:0 2px; cursor:pointer; }
-    .info { margin-bottom: 8px; font-weight:600; }
-    .message { color: #b91c1c; margin-bottom: 8px; }
-    form.inline { display:inline-block; margin:0; padding:0; }
-    .reset { margin-left:10px; padding:6px 10px; }
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(180deg, #0d47a1 0%, #1976d2 100%);
+      color: white;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin: 10px 0 20px;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+    }
+
+    
+    .controls {
+      margin: 15px 0;
+    }
+    .controls button {
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 15px;
+      margin: 3px;
+      cursor: pointer;
+      background: #1565c0;
+      color: white;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .controls button:hover {
+      background: #1e88e5;
+      transform: scale(1.05);
+    }
+    .controls button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .reset {
+      background: #e53935;
+    }
+    .reset:hover {
+      background: #f44336;
+    }
+
+    
+    .board {
+      border-spacing: 8px;
+      background: #0d47a1;
+      border-radius: 15px;
+      padding: 10px;
+      margin: 25px auto;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    .board td {
+      width: 75px;
+      height: 75px;
+    }
+
+   
+    .cell {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: inset 0 0 8px rgba(0,0,0,0.4);
+      animation: drop 0.25s ease;
+    }
+    .empty {
+      background: radial-gradient(circle, #f0f0f0 0%, #d9d9d9 100%);
+    }
+    .p1 {
+      background: radial-gradient(circle at 30% 30%, #ff4444, #b71c1c);
+    }
+    .p2 {
+      background: radial-gradient(circle at 30% 30%, #ffeb3b, #f9a825);
+    }
+
+    
+    @keyframes drop {
+      0% { transform: translateY(-80px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    
+    .info {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .message {
+      color: #ffccbc;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    footer {
+      margin-top: 20px;
+      opacity: 0.8;
+      font-size: 0.9rem;
+    }
   </style>
+
+  <script>
+    // Fonction JS pour jouer sans recharger la page
+    async function play(col) {
+      const formData = new FormData();
+      formData.append('col', col);
+      await fetch('/play', { method: 'POST', body: formData });
+      location.reload(); // on recharge le plateau (pour l’instant)
+    }
+  </script>
 </head>
+
 <body>
   <h1>Puissance 4</h1>
 
@@ -28,12 +127,12 @@
   <div class="info">
     {{if .Over}}
       {{if eq .Winner 0}}
-        Partie terminée : <strong>Match nul</strong> 🤝
+        🤝 Partie terminée : <strong>Match nul</strong>
       {{else}}
-        Partie terminée : <strong>Joueur {{.Winner}} gagne</strong> 🎉
+        🏆 Partie terminée : <strong>Joueur {{.Winner}} gagne !</strong> 🎉
       {{end}}
     {{else}}
-      À jouer : <strong>Joueur {{.CurrentPlayer}}</strong>
+      👉 Au tour du <strong>joueur {{.CurrentPlayer}}</strong>
     {{end}}
   </div>
 
@@ -45,13 +144,9 @@
   <!-- Boutons colonnes -->
   <div class="controls">
     {{range $i := (seq .Cols)}}
-      <form class="inline" method="post" action="/play">
-        <input type="hidden" name="col" value="{{$i}}">
-        <button class="col-button" type="submit" {{if $.Over}}disabled{{end}}>↓ {{$i}}</button>
-      </form>
+      <button onclick="play({{$i}})" {{if $.Over}}disabled{{end}}>↓ {{$i}}</button>
     {{end}}
-    <!-- Bouton reset -->
-    <form class="inline" method="post" action="/reset">
+    <form class="inline" method="post" action="/reset" style="display:inline-block;">
       <button class="reset" type="submit">🔄 Réinitialiser</button>
     </form>
   </div>
@@ -75,6 +170,8 @@
     {{end}}
   </table>
 
-  <small>Implémentation simple — recharge la page à chaque coup.</small>
+  <footer>
+    <small> Version améliorée — Interface moderne et fluide</small>
+  </footer>
 </body>
 </html>
