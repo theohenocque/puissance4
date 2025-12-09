@@ -16,7 +16,7 @@ const (
 type Game struct {
 	Board         [Rows][Cols]int
 	CurrentPlayer int
-	Over          bool
+	Over          bool                                                                          
 	Winner        int
 	Mu            sync.Mutex
 	Message       string
